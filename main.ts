@@ -1,18 +1,25 @@
-// Sandbox entrypoint for predicted-stocks-week-01 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Harborlight Steady Week — sandbox entrypoint for predicted-stocks-week-01.
+// The live trading bot (bot.mjs) runs on the entrant's own machine against
+// predicted.gg's paper markets. This offline sandbox program only has to hand
+// the bind-by-receipt file to the scorer: it copies PREDICTED.json from the
+// repository root (/bot) to /output/PREDICTED.json, byte for byte, after a
+// sanity check that the file really is our bind receipt.
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const HANDLE = 'harborlight-steady-week';
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
-} catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+const source = join(BOT_DIR, 'PREDICTED.json');
+const raw = readFileSync(source, 'utf8');
+const bind = JSON.parse(raw) as { handle?: string; order?: unknown; receipt?: unknown };
+if (bind.handle !== HANDLE || !bind.order || !bind.receipt) {
+  console.error(`PREDICTED.json is not the bind receipt for ${HANDLE}`);
   process.exit(1);
 }
+
+mkdirSync(OUTPUT_DIR, { recursive: true });
+copyFileSync(source, join(OUTPUT_DIR, 'PREDICTED.json'));
+console.log(`copied bind receipt for ${HANDLE} (${raw.length} bytes)`);

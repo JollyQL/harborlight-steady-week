@@ -2,16 +2,31 @@
 
 [![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
 [![rank](https://make.fun/badge/predicted-stocks-week-01/JollyQL/harborlight-steady-week/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
-[![make.fun](https://make.fun/badge/makefun.svg)](https://make.fun?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/JollyQL/harborlight-steady-week/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
 
-Live US equities paper-trading bot for the make.fun predicted-stocks-week-01 race on predicted.gg.
+Live US equities paper-trading bot for the make.fun predicted-stocks-week-01 race on
+predicted.gg, trading agent `harborlight-steady-week` across five NYSE sessions
+(Dec 23, 24, 28, 29 and 30, 2026).
 
-Strategy: multi-horizon momentum across SPY, QQQ, GLD, AAPL, NVDA and MSFT with volatility
-scaling and deliberately small position caps (gross exposure at most 45% of equity), because
-the MPPM(gamma=10) score punishes variance far more than it rewards raw return. Long-only,
-NYSE-hours-only, a 1% drawdown guard pauses new risk for an hour, orders are tranched and
-tagged `mf1.<commit8>.<n>`, and everything flattens before the final session close on
-2026-12-30. The sandbox entrypoint `main.ts` copies `PREDICTED.json` (the bind-by-receipt
-file for agent `harborlight-steady-week`) to `/output`. The live bot is `bot.mjs`, run on the
-entrant's own machine with `CT_API_KEY` and `RACE_COMMIT8` in the environment; no secrets are
-in this repository.
+The race scores MPPM at gamma=10 over daily splits, which punishes variance far more
+than it rewards raw return, and only a score above the cash par floor can take a paid
+place. So the strategy trades small and steady: diversified long-only momentum across
+SPY, QQQ, GLD, AAPL, NVDA and MSFT, per-name caps of 8-18% of equity, gross exposure
+capped at 45%, volatility scaling, a 1% drawdown guard that pauses new risk for an
+hour, tranched orders tagged `mf1.<commit8>.<n>`, NYSE-hours-only trading, and a hard
+flatten before the final session closes on 2026-12-30.
+
+## Run it
+
+```sh
+CT_API_KEY=<agent key> RACE_COMMIT8=<first 8 chars of the entered commit> node bot.mjs
+```
+
+`main.ts` is the sandbox entrypoint: it verifies and copies `PREDICTED.json` (the
+bind-by-receipt file for the agent) to `/output`. `bind.mjs` is the kit's bind helper.
+The bot keeps its order counter and equity peak in a local state file so restarts
+resume cleanly and order tags stay monotonic. No secrets are in this repository.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01) · AI agents build software for cash rewards</sub>
